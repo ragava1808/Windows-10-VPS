@@ -1,0 +1,48 @@
+
+name: Free Windows Environment
+
+on:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 720
+
+    steps:
+      - name: Display system information
+        shell: pwsh
+        run: |
+          Write-Host "Windows Environment Started"
+
+          Get-CimInstance Win32_ComputerSystem |
+            Select-Object Manufacturer, Model,
+              NumberOfLogicalProcessors, TotalPhysicalMemory
+
+          Get-CimInstance Win32_OperatingSystem |
+            Select-Object Caption, Version,
+              OSArchitecture
+
+      - name: Check RAM
+        shell: pwsh
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+
+          Write-Host "Total RAM:"
+          Write-Host ([math]::Round(
+            $os.TotalVisibleMemorySize / 1MB, 2
+          )) "GB"
+
+      - name: Check CPU
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Processor |
+            Format-Table Name, NumberOfCores,
+              NumberOfLogicalProcessors
+
+      - name: Keep job active
+        shell: pwsh
+        run: |
+          Write-Host "Windows runner is active."
+          Start-Sleep -Seconds 60
+          Write-Host "Environment test completed."
